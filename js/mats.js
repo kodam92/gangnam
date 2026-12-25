@@ -1,6 +1,6 @@
 // 재질: 바닥, 건물 외벽(창 안쪽 방까지 보이는), 노면 표시, 간판
 import * as T from '../vendor/three.js';
-export const U = { uNight: { value: 0 }, uTime: { value: 0 }, uSkyH: { value: new T.Color(.72, .80, .88) }, uSkyZ: { value: new T.Color(.25, .45, .75) }, uLight: { value: null }, uLightC: { value: new T.Vector3(0, 0, 256) }, uLiveA: { value: [] }, uLiveB: { value: [] }, uTA: { value: null }, uTB: { value: null }, uGreen: { value: null }, uSun: { value: new T.Vector3(0, 1, 0) }, uWet: { value: 0 } };
+export const U = { uEye: { value: new T.Vector3(0, -1e4, 0) }, uNight: { value: 0 }, uTime: { value: 0 }, uSkyH: { value: new T.Color(.72, .80, .88) }, uSkyZ: { value: new T.Color(.25, .45, .75) }, uLight: { value: null }, uLightC: { value: new T.Vector3(0, 0, 256) }, uLiveA: { value: [] }, uLiveB: { value: [] }, uTA: { value: null }, uTB: { value: null }, uGreen: { value: null }, uSun: { value: new T.Vector3(0, 1, 0) }, uWet: { value: 0 } };
 for (let i = 0; i < 14; i++) { U.uLiveA.value.push(new T.Vector4(1e6, 1e6, 1, 0)); U.uLiveB.value.push(new T.Vector4()); }
 const NOISE = `
 float hh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y*3.71);}
