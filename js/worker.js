@@ -3,7 +3,7 @@ import { ShapeUtils, Vector2 } from '../vendor/three.js';
 import { build as buildTex } from './tex.js';
 import { landmark } from './landmarks.js';
 export const W = 6144, CH = 256, NC = 24, G = 16, NG = W / G + 1;
-let H, blob, idx, DATA; const cache = new Map();
+let H, blob, idx, DATA, way = new Set(), lawn = null, gn = 1; const cache = new Map();
 const hash = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const hz = (x, z) => { const u = (x + W / 2) / G, v = (z + W / 2) / G, i = Math.max(0, Math.min(NG - 2, Math.floor(u))), j = Math.max(0, Math.min(NG - 2, Math.floor(v))), a = u - i, b = v - j, k = j * NG + i, h00 = H[k], h11 = H[k + NG + 1]; return a + b <= 1 ? h00 + a * (H[k + 1] - h00) + b * (H[k + NG] - h00) : h11 + (1 - a) * (H[k + NG] - h11) + (1 - b) * (H[k + 1] - h11); };
 const dec = a => { const n = a.length / 2, o = new Array(n); let x = 0, z = 0; for (let i = 0; i < n; i++) { x += a[i * 2]; z += a[i * 2 + 1]; o[i] = [x / 100, z / 100]; } return o; };
@@ -81,6 +81,17 @@ function buildings(D, i, j, hi, out) {
       if (pil && hi) { /* 기둥은 아래에서 */ }
       const uh = y1 - ys, wide = l; g.wall(p, r, ys, y1, inf(type, wide, y1 - (ys < y0 ? y0 : ys)), [fl[e] === '1' ? 1 : 0, num > 0 && type === 1 ? num : -1], col, 0, ys < y0 ? ys - y0 : 0);
       if (!pil && fl[e] === '1' || pil) { if (!pil) { let s0 = 0; for (const [a, b] of gaps) { const u = at(s0), w_ = at(a); segs.push(u[0] + ox, u[1] + oz, w_[0] + ox, w_[1] + oz, y0 - 3, y1); s0 = b; } const u = at(s0); segs.push(u[0] + ox, u[1] + oz, r[0] + ox, r[1] + oz, y0 - 3, y1); } }
+      if (hi && l > 3.5 && fl[e] === '1' && uh > 5) { // 층마다 튀어나온 띠, 세로 기둥살, 처마: 벽이 평평한 그림처럼 보이지 않게
+        const base = Math.max(ys, y0), hh = y1 - base, r0 = seed * 7.31 % 1, r3 = u8(5), k5 = Math.floor(r0 * 5), tint = k => [Math.min(1, col[0] * k), Math.min(1, col[1] * k), Math.min(1, col[2] * k)];
+        const strip = (s0, s1, d, a, b, c) => { const p0 = at(s0, d), p1 = at(s1, d), q0 = at(s0), q1 = at(s1); g.wall(p0, p1, a, b, PLAIN, NOX, c); g.quad([p0[0], b, p0[1]], [p1[0], b, p1[1]], [q1[0], b, q1[1]], [q0[0], b, q0[1]], [0, 1, 0], [0, 0, 1, 1], PLAIN, NOX, c); g.quad([q0[0], a, q0[1]], [q1[0], a, q1[1]], [p1[0], a, p1[1]], [p0[0], a, p0[1]], [0, -1, 0], [0, 0, 1, 1], PLAIN, NOX, c); };
+        const fin = (s, w_, d, a, b, c) => { const p0 = at(s - w_ / 2, d), p1 = at(s + w_ / 2, d); g.wall(p0, p1, a, b, PLAIN, NOX, c); g.wall(at(s - w_ / 2), p0, a, b, PLAIN, NOX, c); g.wall(p1, at(s + w_ / 2), a, b, PLAIN, NOX, c); };
+        const floors = (fh, d, lo, up, c) => { for (let f = 1; f * fh < hh - .6 && f < 45; f++) strip(-d * .9, l + d * .9, d, base + f * fh + lo, base + f * fh + up, c); }, bays_ = b0 => Math.max(1, Math.floor(l / b0 + .35)), fins = (b0, w_, d, c, step = 1) => { const m = bays_(b0); if (m / step > 60) return; for (let s = 0; s <= m; s += step) fin(Math.max(w_ / 2, Math.min(l - w_ / 2, l * s / m)), w_, d, base, y1 - .2, c); };
+        if (t === 1 && l > 17) { floors(2.9, .34, -.10, .12, [.86, .85, .82]); fins(4, .16, .32, tint(.96), 2); }
+        else if (t === 4) { const mt = [.42, .44, .46]; if (k5 === 0) floors(4, .22, -.06, .06, mt); else if (k5 === 1) fins(1.5, .07, .20, mt); else if (k5 === 2) floors(4, .14, -.10, .35, tint(.9)); else if (k5 === 3) fins(1.6, .30, .28, tint(1)); else { fins(2.7, .42, .30, tint(1.02)); floors(4, .12, -.2, .3, tint(.92)); } }
+        else if (t === 2) { if (r3 < .5) floors(3.9, .14, -.12, .12, tint(1.1)); else if (r3 < .72 && l > 7) fins(3, .34, .16, tint(.96)); }
+        else if (t === 0 || t === 3) { if (r3 < .55) floors(t ? 3.5 : 3.1, .09, -.09, .07, wl === L.brick ? [.78, .75, .70] : tint(1.08)); }
+        if (t !== 1 && t !== 5 && t !== 6 && u8(6) < .5) strip(-.24, l + .24, .26, y1 - .52, y1 - .18, tint(t === 0 && wl === L.brick ? .7 : 1.06));
+      }
       if (hi && l > 1.2) { // 옥상 난간과 갓돌
         const pc = [col[0] * .9, col[1] * .9, col[2] * .9]; if (h > 5) { const a = at(0, .06), b = at(l, .06), a2 = at(0, -.18), b2 = at(l, -.18); g.wall(a, b, y1 - .16, y1 + .06, PLAIN, NOX, pc); g.quad([a[0], y1 + .06, a[1]], [b[0], y1 + .06, b[1]], [b2[0], y1 + .06, b2[1]], [a2[0], y1 + .06, a2[1]], [0, 1, 0], [0, 0, 1, 1], PLAIN, NOX, pc); g.wall(b2, a2, y1 - 1.05, y1 + .06, PLAIN, NOX, [pc[0] * .8, pc[1] * .8, pc[2] * .8]); }
         // 벽에 붙은 실외기와 배관
@@ -137,6 +148,16 @@ function ground(D, ox, oz, out) {
   out.ground = { pos: new Float32Array(P), cls: new Float32Array(C), idx: new Uint32Array(F) }; out.map = map; out.water = wat.F.length ? { pos: new Float32Array(wat.P), idx: new Uint32Array(wat.F) } : null;
 }
 function fillRast(m, rings, c) { let z0 = 1e9, z1 = -1e9; for (const p of rings[0]) { z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } for (let j = Math.max(0, Math.floor(z0 * 2)); j < Math.min(512, Math.ceil(z1 * 2)); j++) { const z = (j + .5) / 2, xs = []; for (const r of rings) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const a = r[i], b = r[k]; if ((a[1] > z) !== (b[1] > z)) xs.push((b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]); } xs.sort((a, b) => a - b); for (let q = 0; q + 1 < xs.length; q += 2) for (let i = Math.max(0, Math.ceil(xs[q] * 2 - .5)); i < Math.min(512, xs[q + 1] * 2 - .5); i++) m[j * 512 + i] = c; } }
+// ---- 건물 둘레 빈 마당: 나무와 화단, 산울타리, 쉼터, 세워 둔 차
+function lots(D, ox, oz, out) {
+  const m = out.map.slice(), tr = [], st = 7.6, cs = .9336, sn = -.3584; for (const R of D.b) fillRast(m, [dec(R[6])], 200); const at = (x, z) => { const i = Math.floor(x * 2), j = Math.floor(z * 2); return i < 0 || j < 0 || i > 511 || j > 511 ? 255 : m[j * 512 + i]; };
+  const free = (x, z, r) => { for (let q = r; q > .4; q -= 1.1) for (let k = 0; k < 12; k++) if (at(x + Math.cos(k * .5236) * q, z + Math.sin(k * .5236) * q) !== 3) return false; return at(x, z) === 3 && !way.has(Math.floor((x + ox) / 1.5) * 8192 + Math.floor((z + oz) / 1.5)); };
+  for (let a = -20; a < 46; a++) for (let b = -20; b < 46; b++) { const x = (a * cs - b * sn) * st, z = (a * sn + b * cs) * st; if (x < 5 || z < 5 || x > CH - 5 || z > CH - 5 || !free(x, z, 3.6)) continue; const wx = x + ox, wz = z + oz, y = hz(wx, wz) + .15, zone = hash(Math.floor(wx / 46), Math.floor(wz / 46)), r = hash(Math.round(wx * 4), Math.round(wz * 4)), yaw = Math.atan2(sn, cs) * -1; if (r < .12) continue; const gr = lawn[Math.floor((wz / W + .5) * gn) * gn + Math.floor((wx / W + .5) * gn)] > 95;
+    if (gr) { if (r < .45) tr.push(wx, y, wz, .55 + r * .5, r < .3 ? 3 : 4, r * 14); else if (r < .62) out.extra.push(['hedge', x, z, y, yaw]); else if (r < .7) out.extra.push(['bench', x, z, y, yaw]); continue; }
+    if (zone < .34) { if (!free(x, z, 5)) continue; out.extra.push(['slot', x, z, y, yaw]); for (const s of [-1, 0, 1]) { const h = hash(s + 7, Math.round(r * 1e6)), u = x + cs * s * 2.5, v = z + sn * s * 2.5; if (h < .74) out.extra.push(['car', u, v, hz(u + ox, v + oz) + .16, yaw + (h < .5 ? 0 : Math.PI), Math.floor(h * 9973) % 1000]); } }
+    else if (zone < .72) { if ((a + b) % 2) { out.extra.push(['bed', x, z, y, yaw]); tr.push(wx, y + .3, wz, .48 + r * .22, r < .5 ? 3 : 1, r * 6.28); } else if (r < .7) out.extra.push(['hedge', x, z, y, yaw]); else out.extra.push(['topi', x, z, y, yaw]); }
+    else { if (r < .4) out.extra.push(['parasol', x, z, y, r * 9]); else if (r < .62) out.extra.push(['topi', x, z, y, yaw]); else if (r < .85) { out.extra.push(['bed', x, z, y, yaw]); tr.push(wx, y + .3, wz, .5 + r * .15, 0, r * 6.28); } else out.extra.push(['bench', x, z, y, yaw]); } }
+  if (tr.length) { const o = new Float32Array(out.trees.length + tr.length); o.set(out.trees); o.set(tr, out.trees.length); out.trees = o; } }
 // ---- 노면 표시
 function marks(D, ox, oz, out) {
   const P = [], C = [], U = [], F = []; const quad = (a, b, c, d, k, uv) => { const v = P.length / 3; for (const p of [a, b, c, d]) P.push(p[0], hz(p[0] + ox, p[1] + oz) + (k > 2 ? .158 + k * .002 : .016), p[1]); U.push(...(uv || [0, 0, 1, 0, 1, 1, 0, 1])); for (let i = 0; i < 4; i++) C.push(k); const s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); s < 0 ? F.push(v, v + 1, v + 2, v, v + 2, v + 3) : F.push(v, v + 2, v + 1, v, v + 3, v + 2); };
@@ -176,7 +197,7 @@ function props(D, ox, oz, i, j, hi, out) {
 }
 const xfer = o => { const l = []; const walk = v => { if (!v || typeof v !== 'object') return; if (ArrayBuffer.isView(v)) l.push(v.buffer); else if (v instanceof ImageBitmap) l.push(v); else if (!Array.isArray(v)) Object.values(v).forEach(walk); }; walk(o); return l; };
 if (typeof self !== 'undefined' && typeof window === 'undefined') self.onmessage = async ({ data: m }) => {
-  if (m.init) { DATA = m.init; const [a, b] = await Promise.all([fetch(DATA + 'terrain.bin').then(r => r.arrayBuffer()), m.blob ? m.blob : fetch(DATA + 'chunks.bin').then(r => r.arrayBuffer())]); H = Float32Array.from(new Int16Array(a), v => v / 50); blob = new Uint8Array(b); idx = new Uint32Array(b.slice(0, NC * NC * 8)); postMessage({ ready: 1 }); return; }
+  if (m.init) { DATA = m.init; way = new Set(m.way); lawn = m.lawn; gn = m.gn; const [a, b] = await Promise.all([fetch(DATA + 'terrain.bin').then(r => r.arrayBuffer()), m.blob ? m.blob : fetch(DATA + 'chunks.bin').then(r => r.arrayBuffer())]); H = Float32Array.from(new Int16Array(a), v => v / 50); blob = new Uint8Array(b); idx = new Uint32Array(b.slice(0, NC * NC * 8)); postMessage({ ready: 1 }); return; }
   if (m.tex) { const t = buildTex(m.tex); postMessage({ tex: t }, [t.A.buffer, t.B.buffer]); return; }
-  try { const { i, j, hi } = m, D = await raw(i, j), ox = -W / 2 + i * CH, oz = -W / 2 + j * CH, out = { i, j, hi }; buildings(D, i, j, hi, out); props(D, ox, oz, i, j, hi, out); if (hi) { ground(D, ox, oz, out); marks(D, ox, oz, out); atlas(out.signs, out); } delete out.signs; postMessage(out, xfer(out)); } catch (e) { postMessage({ i: m.i, j: m.j, hi: m.hi, err: String(e.stack || e) }); }
+  try { const { i, j, hi } = m, D = await raw(i, j), ox = -W / 2 + i * CH, oz = -W / 2 + j * CH, out = { i, j, hi }; buildings(D, i, j, hi, out); props(D, ox, oz, i, j, hi, out); if (hi) { ground(D, ox, oz, out); lots(D, ox, oz, out); marks(D, ox, oz, out); atlas(out.signs, out); } delete out.signs; postMessage(out, xfer(out)); } catch (e) { postMessage({ i: m.i, j: m.j, hi: m.hi, err: String(e.stack || e) }); }
 };
