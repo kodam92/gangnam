@@ -24,7 +24,7 @@ export class Grass {
     this.s = { low: .40, mid: .31, high: .28 }[q]; const cap = Math.ceil(Math.PI * R * R / this.s / this.s * 1.05); this.g = mk(tuft(q === 'low' ? 6 : 8), cap, true); this.f = mk(flower(), 700, true); this.l = mk(leaf(), 900, false);
   }
   put(o, x, y, z, a, r, g, b, k) { if (o.n >= o.cap) return; const i = o.n++ * 4, p = o.P.array, c = o.C.array; p[i] = x; p[i + 1] = y; p[i + 2] = z; p[i + 3] = a; c[i] = r; c[i + 1] = g; c[i + 2] = b; c[i + 3] = k; }
-  green(x, z, c) { if (c === 5) return true; if (c !== 3) return false; const w = this.w, n = w.gn; return w.lawn[Math.floor((z / 6144 + .5) * n) * n + Math.floor((x / 6144 + .5) * n)] > 150; }
+  green(x, z, c) { if (c === 5) return true; if (c !== 3) return false; const w = this.w, n = w.gn; return w.lawn[Math.floor((z / 6144 + .5) * n) * n + Math.floor((x / 6144 + .5) * n)] > 170; }
   update(X, Z, hide) {
     for (const o of [this.g, this.f, this.l]) o.m.visible = !hide && o.n > 0; if (hide || Math.hypot(X - this.last[0], Z - this.last[1]) < 2.4 && this.w.hi.size === this.seen) return; this.last = [X, Z]; this.seen = this.w.hi.size; const { w, s, R } = this; for (const o of [this.g, this.f, this.l]) o.n = 0;
     const i0 = Math.floor((X - R) / s), i1 = Math.ceil((X + R) / s), j0 = Math.floor((Z - R) / s), j1 = Math.ceil((Z + R) / s);

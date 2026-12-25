@@ -324,6 +324,9 @@ for r in apt:
             e=q+right(v)*sd*(r['w']/2+2.6)
             if ins(*e) and rng.random()<.55 and freeb(*e,1.1) and claim(*e,1.2):add('car',e,yaw(right(v)*sd),int(rng.random()*1000))
         s+=2.6
+# 큰길 인도를 가로막는 주차 차량은 뺀다
+_sw=shapely.STRtree([r['g'].buffer(r['w']/2+4.6,cap_style='flat') for r in R if r['k']<4 and not r['deck'] and not r['exp'] and r['sw']])
+_c=[i for i,p in enumerate(P) if p[0]=='car'];_h=set(_sw.query(shapely.points([P[i][1:3] for i in _c]),predicate='within')[0].tolist());_x={_c[i] for i in _h};P[:]=[p for i,p in enumerate(P) if i not in _x];tick('cars off sidewalk',len(_x))
 tick('all',len(P),collections.Counter(p[0] for p in P),'wires',len(poles))
 # 고가 상판
 DK=[]
