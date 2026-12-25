@@ -23,6 +23,7 @@ vec2 uvg=p/sc;vec4 ta=texture(uTA,vec3(uvg,L));gB=texture(uTB,vec3(uvg,L));
 if(L==5.||L==6.||L==0.||L==2.){vec4 t2=texture(uTA,vec3(p.yx/(sc*2.7)+.37,L));ta=mix(ta,t2,.4);}
 vec3 alb=ta.rgb*tn;
 if(c>2.5&&c<3.5){float gr=texture2D(uGreen,w/6144.+.5).r+(vn(w*.35)-.5)*.22;float k=smoothstep(.50,.58,gr);if(k>0.){vec4 q=texture(uTA,vec3(w/2.6,5.));alb=mix(alb,q.rgb*mix(.85,1.2,vn(w*.3)),k);gB=mix(gB,texture(uTB,vec3(w/2.6,5.)),k);}else{float t=hh(floor(w/64.)+3.);if(t<.38){vec4 q=texture(uTA,vec3(rw/1.7,1.));alb=mix(alb,q.rgb*vec3(1.03,.98,.92),.85);gB=mix(gB,texture(uTB,vec3(rw/1.7,1.)),.85);}vec2 bs=abs(fract(rw/vec2(7.2,9.6))-.5)*vec2(7.2,9.6);float bw_=fwidth(rw.x)+fwidth(rw.y),st=smoothstep(.14+bw_,.14,3.6-bs.x)+smoothstep(.14+bw_,.14,4.8-bs.y);alb*=mix(vec3(1.02,1.01,.99),vec3(.83,.82,.81),min(st,1.));}}
+if(c>4.5&&c<5.5){float l=dot(alb,vec3(.3,.6,.1));alb=mix(vec3(l),alb,.80)*mix(vec3(.90,.94,.92),vec3(1.08,.99,.86),vn(w*.09+31.));}
 alb*=.90+.20*vn(w*.08)+.10*(vn(w*.9)-.5);
 if(c<1.5){ // 맨홀과 빗물받이, 바퀴 자국, 기름때
 vec2 g=floor(w/19.),o=(vec2(hh(g),hh(g+7.3))*.7+.15)*19.;vec2 q=w-g*19.-o;float r=length(q);if(hh(g+3.1)<.55&&r<.36){float e=smoothstep(.36,.345,r),ri=step(.3,r);float tr=step(.5,fract(q.x*11.))*step(.5,fract(q.y*11.));alb=mix(alb,vec3(.20,.19,.18)*(1.-.35*tr*(1.-ri))*(1.-.4*step(.305,r)*step(r,.325)),e);gB.b=mix(gB.b,.45,e);}
