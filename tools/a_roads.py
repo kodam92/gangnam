@@ -91,7 +91,7 @@ for i,r in enumerate(R):
                 qs=q.project(shapely.Point(c));_,v2,_=frame(q,qs);return v@v2<-.85
             sp.append(rayd(ot,og,c+(-nr)*.5,-nr,42,test=opp)[0]+.5)
     cr=np.percentile(rt_,30);cl=np.percentile(lt,30);r['sep']=np.median(sp) if sp else 99
-    r['cr']=cr;r['clr']=min(cr,cl)
+    r['cr']=cr;r['clr']=min(cr,cl);r['gp']=float(np.median(np.array(rt_)+np.array(lt)))
 # 같은 이름 도로는 폭을 고르게
 byn=collections.defaultdict(list)
 for r in R:
@@ -110,9 +110,29 @@ for r in R:
         if r['exp']:r['w']=float(np.clip(min(s,17),8,17));r['sw']=0
     elif k<4:
         w=2*(r['clr']-[0,4.5,4,2.8][k]);r['w']=float(np.clip(w,*[(0,0),(13.2,26),(12.8,20),(7,13.2)][k]));r['sw']=[0,5,4,2.8][k]
-    elif k==4:r['w']=float(np.clip(2*(r['clr']-.7),3.6,7.2));r['sw']=0
+    elif k==4:r['w']=float(np.clip(2*(r['clr']-.7),3.6,8.4));r['sw']=0
     else:r['w']=float(np.clip(2*(r['clr']-.7),3,5));r['sw']=0
     r['w']=round(r['w']*2)/2
+# 큰길은 마주 보는 건물 사이 간격에 맞춘다: 차도 + 양쪽 인도 + 건물 앞 여유
+bg=collections.defaultdict(list)
+for r in R:
+    if r['k'] in(1,2,3) and not r['link'] and not r['exp'] and r['gp']<88 and r['g'].length>12:bg[r['n'],r['k']].append((r['gp'],r['g'].length))
+def q25(v):
+    v=sorted(v);c=np.cumsum([x[1] for x in v]);return v[int(np.searchsorted(c,c[-1]*.25))][0]
+row={k:q25(v) for k,v in bg.items() if sum(x[1] for x in v)>250}
+LANES={'테헤란로':5,'강남대로':5,'영동대로':7} # 한 방향 차로 수가 알려진 길
+for r in R:
+    if r['k'] not in(1,2,3) or r['link'] or r['exp'] or '천' in (r['n'] or ''):continue
+    g=row.get((r['n'],r['k'])) if r['n'] else None;g=g or r['gp']
+    if r['ow']:
+        if r['sep']<36:
+            w=min(r['sep']-.5,22.5);w=min(w,2*(r['cr']-2.6))
+            if r['n'] in LANES:w=min(w,LANES[r['n']]*3.35+.9) if r['n']!='영동대로' else min(max(r['sep']-.5,20),23.6)
+            r['w']=float(np.clip(w,6.6,23.6));r['gap']=r['sep']-r['w'];full=r['sep']+r['w']
+        else:full=r['w']+4
+    else:
+        cap={1:28,2:24,3:20}[r['k']];w=g-2*{1:5.5,2:4.2,3:3.4}[r['k']]-4;w=min(max(w,r['w']),cap);w=min(w,2*(r['clr']-2.4));r['w']=float(np.clip(w,7,cap));full=r['w']
+    r['sw']=round(float(np.clip((g-full)/2-1.5,{1:4.5,2:3.6,3:2.6}[r['k']],{1:8 if r['n'] in LANES else 6.5,2:5.5,3:4.5}[r['k']]))*2)/2;r['w']=round(r['w']*2)/2
 # 이름별 비분리 도로 폭 고르기
 b2=collections.defaultdict(list)
 for r in R:

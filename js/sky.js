@@ -3,7 +3,7 @@ import * as T from '../vendor/three.js';
 import { U } from './mats.js';
 const TIMES = {
   dusk: { col: 0xb98a90, i: .9, hemi: [0x6d73a4, 0x54494c, .78], zen: [.06, .085, .20], hor: [.36, .24, .27], glow: [.7, .35, .25], fog: 0x50424c, dens: .00036, night: .80, exp: 1.14, env: .4, cloud: .45 },
-  day: { col: 0xfff1dc, i: 3.4, hemi: [0xe6e6e4, 0xa89c8a, 1.3], zen: [.17, .35, .64], hor: [.74, .81, .88], glow: [1, .95, .85], fog: 0xb9cbdc, dens: .00020, night: 0, exp: .92, env: .75, cloud: .95 },
+  day: { col: 0xfff1dc, i: 4.1, hemi: [0xe4e6e8, 0xa89c8a, 1.04], zen: [.17, .35, .64], hor: [.74, .81, .88], glow: [1, .95, .85], fog: 0xb9cbdc, dens: .00020, night: 0, exp: .92, env: .75, cloud: .95 },
   sunset: { col: 0xffa35e, i: 3.0, hemi: [0x9a94c0, 0x6d5c52, .85], zen: [.20, .26, .52], hor: [.98, .60, .36], glow: [1, .55, .25], fog: 0xd2a78c, dens: .00030, night: .42, exp: .98, env: .6, cloud: .8 },
   night: { col: 0x8fa6d8, i: .38, hemi: [0x5a6a96, 0x4a4448, .8], zen: [.010, .016, .040], hor: [.075, .080, .125], glow: [.2, .25, .4], fog: 0x12151f, dens: .00042, night: 1, exp: 1.25, env: .22, cloud: .10 } };
 for (const k in TIMES) { const t = TIMES[k]; for (const c of ['zen', 'hor', 'glow']) t[c] = new T.Color(...t[c]); t.col = new T.Color(t.col); t.fog = new T.Color(t.fog); t.h0 = new T.Color(t.hemi[0]); t.h1 = new T.Color(t.hemi[1]); t.hi = t.hemi[2]; }

@@ -40,7 +40,7 @@ def job(k):
 with Pool(4) as p:
     for k,g,c in p.imap_unordered(job,list(B),chunksize=16):cells[k[0]][k[1]]['g']=g;cells[k[0]][k[1]]['c']=c
 tick('ground')
-KN=['edge','dash','solid','yellow','yellow2','blue','stop','zebra','arrow','bump'];nm=0
+KN=['edge','dash','solid','yellow','yellow2','blue','stop','zebra','arrow','bump','guide'];nm=0
 for i in range(NC):
     for j in range(NC):
         for k,e,p in C['MK'][i][j]:cells[i][j]['m'].append([KN.index(k),e]+enc(p,org(i,j)));nm+=1

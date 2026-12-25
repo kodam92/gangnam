@@ -165,6 +165,18 @@ for zz,c,v,hw,k in cwalks:
         if ins(*q) and claim(*q,.8):add('pedsig',q,yaw(-right(v)*s),(zz,round(float(np.arctan2(v[1],v[0])),3)))
         q=c+right(v)*s*(hw+.55)
         if ins(*q) and onwalk(*q,.0):add('tactile',q,yaw(right(v)*s),4)
+# 점자 유도 블록: 인도 가운데를 따라 이어진다
+for p in pieces:
+    if p['k']>3 or p['sw']<3.5 or p['g'].length<30 or not p['g'].intersects(box):continue
+    for sd in((1,) if p['ow'] else(1,-1)):
+        for l in offs(p['g'],sd*(p['w']/2+max(2.6,p['sw']*.62))):
+            n=max(1,int(l.length/6))
+            run=None
+            for q in range(n+1):
+                m=q<n and all(ins(*l.interpolate(t,normalized=True).coords[0]) and onwalk(*l.interpolate(t,normalized=True).coords[0],.35) for t in(q/n,(q+.5)/n,(q+1)/n))
+                if m and run is None:run=q
+                if run is not None and (not m or q-run>=6):
+                    put('guide',substring(l,run/n,q/n,normalized=True).simplify(.04).coords);run=q if m else None
 tick('signals',len(P))
 # 지하철 출입구
 st={}
@@ -244,7 +256,7 @@ for p in pieces:
                 if i%9==4:
                     if claim(*e,1.7):add('lamp',e,yaw(-right(v)*sd),1 if p['k']<3 else 0)
                 elif i%2==0:
-                    if claim(*e,1.9):add('tree',e,float(rng.random()*6.28),sp)
+                    if claim(*e,1.9):add('tree',e,yaw(right(v)*sd)+int(rng.integers(4))*np.pi/2,sp)
                 elif rng.random()<.16 and claim(*e,1.3):
                     add(['bench','bin','box','planter','scooter','hydrant','postbox','sign'][int(rng.choice(8,p=[.12,.17,.2,.14,.22,.05,.03,.07]))],e,yaw(right(v)*sd),int(rng.random()*100))
             s+=step
