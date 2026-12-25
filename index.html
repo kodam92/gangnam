@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>강남러너 — 강남·서초·양재를 달리는 3D 게임</title>
+<meta name="claude:search" content="실제 지도로 만든 강남·서초·양재 거리를 달리거나 자전거로 누비는 3D 게임. 선릉역에서 출발해 행인과 자동차를 피하고, 가게와 지하철역 안에도 들어간다. 스토리 모드와 자유 모드, 랭킹이 있다.">
+<meta name="description" content="실제 지도로 만든 강남·서초·양재 거리를 달리는 3D 게임">
+<meta property="og:title" content="강남러너 — 강남·서초·양재를 달리는 3D 게임">
+<meta property="og:description" content="선릉역에서 출발해 진짜 강남 거리를 달려 보세요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23008a45'/><path d='M19 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13l7-2 4 5 5 1v3l-6-1-2-2-2 5 5 3-2 6h-3l1-4-6-4 2-7-3 1-1 4H5z' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="3D 달리기 화면"></canvas>
+<div id="hurt"></div>
+
+<section id="loading"><h1>강남러너</h1><p id="loadmsg">강남·서초·양재 지도를 펼치는 중</p><div class="bar"><i id="loadbar"></i></div></section>
+
+<section id="menu" hidden>
+  <header><h1>강남러너</h1><p>선릉역에서 출발해 강남·서초·양재를 달려 보세요</p></header>
+  <aside id="rank" aria-label="기록 랭킹"><div id="ranktabs"><b>랭킹</b><button data-k="story">스토리</button><button data-k="free">자유 달리기</button></div><ol id="ranklist"></ol><p id="ranknote"></p></aside>
+  <div id="chars" role="radiogroup" aria-label="캐릭터 고르기"></div>
+  <div id="card"><p id="cperk"></p><dl id="cstat"></dl></div>
+  <div id="go"><button class="main" id="story">스토리 시작</button><button id="free">자유 달리기</button></div>
+  <div id="opts">
+    <label>시간 <select id="time"><option value="day">낮</option><option value="sunset">노을</option><option value="night">밤</option></select></label>
+    <label>화질 <select id="quality"><option value="low">가볍게</option><option value="mid">보통</option><option value="high">선명하게</option></select></label>
+    <label>스토리 장 <select id="chapter"></select></label>
+    <label>자유 달리기 출발지 <select id="from"></select></label>
+  </div>
+  <footer>지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> · 위성자료: Copernicus Sentinel 2026 (가공) · 지형: Mapzen/AWS Terrain Tiles · 인체 모형: MakeHuman (CC0)</footer>
+</section>
+
+<div id="hud" hidden>
+  <div id="place"><b id="where"></b><span id="mission"></span></div>
+  <div id="score"><b id="pts">0</b><span id="lives" aria-label="남은 목숨"></span></div>
+  <canvas id="map" width="320" height="320"></canvas>
+  <div id="gauge"><div><span>속도</span><b id="spd"></b></div><div><span>거리</span><b id="dist"></b></div><div class="st"><span>체력</span><i><em id="stam"></em></i></div></div>
+  <div id="target"><i></i><span></span></div>
+  <div id="toast" role="status"></div>
+  <button id="pausebtn" aria-label="일시정지">Ⅱ</button>
+  <div id="touch"><button id="tsprint">질주</button><button id="tjump">점프</button></div>
+  <div id="stick"><i></i></div>
+</div>
+
+<section id="panel" hidden><div><h2 id="ptitle"></h2><p id="pbody"></p>
+  <form id="record" hidden autocomplete="off"><b id="rtitle"></b><div><input id="rname" maxlength="10" aria-label="이름" placeholder="이름 (10자까지)" enterkeyhint="done"><button class="main">기록 저장</button></div><small id="rnote"></small></form><ol id="rlist" hidden></ol><div id="pbtn"></div></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
