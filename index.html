@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>강남러너 — 강남·서초·양재를 달리는 3D 게임</title>
-<meta name="claude:search" content="실제 지도로 만든 강남·서초·양재 거리를 자전거로 누비는 3D 게임. 선릉역에서 출발해 행인과 자동차를 피하고, 가게와 지하철역 안에도 들어간다. 스토리 모드와 자유 모드, 랭킹이 있다.">
+<meta name="claude:search" content="실제 지도로 만든 강남·서초·양재 거리를 자전거로 누비는 3D 게임. 개나리푸르지오아파트에서 출발해 행인과 자동차를 피하고, 가게와 지하철역 안에도 들어간다. 스토리 모드와 자유 모드, 랭킹이 있다.">
 <meta name="description" content="실제 지도로 만든 강남·서초·양재 거리를 달리는 3D 게임">
 <meta property="og:title" content="강남러너 — 강남·서초·양재를 달리는 3D 게임">
-<meta property="og:description" content="선릉역에서 출발해 진짜 강남 거리를 달려 보세요.">
+<meta property="og:description" content="개나리푸르지오아파트에서 출발해 진짜 강남 거리를 달려 보세요.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23008a45'/><path d='M19 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM9 13l7-2 4 5 5 1v3l-6-1-2-2-2 5 5 3-2 6h-3l1-4-6-4 2-7-3 1-1 4H5z' fill='white'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,13 +18,13 @@
 <section id="loading"><h1>강남러너</h1><p id="loadmsg">강남·서초·양재 지도를 펼치는 중</p><div class="bar"><i id="loadbar"></i></div></section>
 
 <section id="menu" hidden>
-  <header><h1>강남러너</h1><p>선릉역에서 출발해 강남·서초·양재를 달려 보세요</p></header>
+  <header><h1>강남러너</h1><p>개나리푸르지오아파트에서 출발해 강남·서초·양재를 달려 보세요</p></header>
   <aside id="rank" aria-label="기록 랭킹"><div id="ranktabs"><b>랭킹</b><button data-k="story">스토리</button><button data-k="free">자유 달리기</button></div><ol id="ranklist"></ol><p id="ranknote"></p></aside>
   <div id="chars" role="radiogroup" aria-label="캐릭터 고르기"></div>
   <div id="card"><p id="cperk"></p><dl id="cstat"></dl></div>
   <div id="go"><button class="main" id="story">스토리 시작</button><button id="free">자유 달리기</button></div>
   <div id="opts">
-    <label>시간 <select id="time"><option value="day">낮</option><option value="sunset">노을</option><option value="night">밤</option></select></label>
+    <label>출발 시간 <select id="time"><option value="day">낮</option><option value="sunset">노을</option><option value="night">밤</option></select></label>
     <label>화질 <select id="quality"><option value="low">가볍게</option><option value="mid">보통</option><option value="high">선명하게</option></select></label>
     <label class="tonly">길 따라가기 도움 <select id="assist"><option value="1">켜기</option><option value="0">끄기</option></select></label>
     <label>스토리 장 <select id="chapter"></select></label>
@@ -37,7 +37,9 @@
   <div id="place"><b id="where"></b><span id="mission"></span></div>
   <div id="score"><b id="pts">0</b><span id="clock" aria-label="걸린 시간"></span></div>
   <div id="guide"><canvas id="compass" width="720" height="72" aria-hidden="true"></canvas><div id="nav"><svg id="nava" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg><div><b id="navt"></b><span id="navs"></span></div></div></div>
-  <button id="mapbtn" aria-label="지도 크게 보기"><canvas id="map" width="400" height="400"></canvas><span id="maphint">지도 크게 보기</span></button>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="door" aria-hidden="true"><b></b><span></span></div>
+  <div id="mapbox"><canvas id="map" width="400" height="400" aria-label="지도"></canvas><div id="zoom"><button id="zin" aria-label="지도 확대">＋</button><button id="zout" aria-label="지도 축소">－</button></div><button id="mapbtn">지도 크게 보기</button></div>
   <div id="gauge"><div><span>속도</span><b id="spd"></b></div><div><span>거리</span><b id="dist"></b></div><div class="st"><span>체력</span><i><em id="stam"></em></i></div></div>
   <div id="target"><i></i><span></span></div>
   <div id="toast" role="status"></div>

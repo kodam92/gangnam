@@ -1,4 +1,5 @@
 // 도시: 가까운 곳은 자세한 청크, 먼 곳은 가벼운 청크
+import { prep } from './names.js';
 import * as T from '../vendor/three.js';
 import { U, groundMat, markMat, facadeMat, signMat, waterMat, lit } from './mats.js';
 export const W = 6144, CH = 256, NC = 24, G = 16, NG = W / G + 1;
@@ -8,7 +9,7 @@ export class World {
   setQuality(q) { this.q = { low: { r: 230, tex: 256, far: 1500, keep: 420 }, mid: { r: 300, tex: 512, far: 2600, keep: 520 }, high: { r: 420, tex: 512, far: 4200, keep: 680 } }[q]; }
   async load(tick) {
     const get = (u, t) => fetch(DATA + u).then(r => { if (!r.ok) throw new Error(u); return r[t](); }).then(v => { tick(); return v; });
-    const [ter, info, blob, outer] = await Promise.all([get('terrain.bin', 'arrayBuffer'), get('world.json', 'json'), get('chunks.bin', 'arrayBuffer'), get('outer.bin', 'arrayBuffer')]); this.H = Float32Array.from(new Int16Array(ter), v => v / 50); this.info = info; this.outerH = new Int16Array(outer);
+    const [ter, info, blob, outer, names] = await Promise.all([get('terrain.bin', 'arrayBuffer'), get('world.json', 'json'), get('chunks.bin', 'arrayBuffer'), get('outer.bin', 'arrayBuffer'), get('names.json', 'json')]); this.H = Float32Array.from(new Int16Array(ter), v => v / 50); this.info = info; info.names = prep(names); this.outerH = new Int16Array(outer);
     const tl = new T.TextureLoader(), im = u => new Promise((ok, no) => tl.load(DATA + u, ok, 0, no)); const [far, green] = await Promise.all([im('far.jpg'), im('green.png')]); far.colorSpace = T.SRGBColorSpace; far.flipY = false; far.anisotropy = 8; green.flipY = false; this.far = far; U.uGreen.value = green; tick();
     this.workers = []; const n = Math.min(3, Math.max(2, (navigator.hardwareConcurrency || 4) - 2)); await Promise.all(Array.from({ length: n }, () => new Promise(ok => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.free = true; w.onmessage = e => { if (e.data.ready) { ok(); return; } if (e.data.tex) { this.setTex(e.data.tex); return; } w.free = true; this.receive(e.data); this.pump(); }; w.onerror = e => console.error('worker', e.message, e.filename, e.lineno); w.postMessage({ init: DATA, blob }); this.workers.push(w); }))); tick();
     await new Promise(ok => { this.texReady = ok; this.workers[0].postMessage({ tex: this.q.tex }); }); tick();
