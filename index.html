@@ -26,6 +26,7 @@
   <div id="opts">
     <label>시간 <select id="time"><option value="day">낮</option><option value="sunset">노을</option><option value="night">밤</option></select></label>
     <label>화질 <select id="quality"><option value="low">가볍게</option><option value="mid">보통</option><option value="high">선명하게</option></select></label>
+    <label class="tonly">길 따라가기 도움 <select id="assist"><option value="1">켜기</option><option value="0">끄기</option></select></label>
     <label>스토리 장 <select id="chapter"></select></label>
     <label>자유 달리기 출발지 <select id="from"></select></label>
   </div>
@@ -41,7 +42,9 @@
   <div id="target"><i></i><span></span></div>
   <div id="toast" role="status"></div>
   <button id="pausebtn" aria-label="일시정지">Ⅱ</button>
-  <div id="touch"><button id="tsprint">질주</button><button id="tjump">점프</button></div>
+  <div id="turn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></div>
+  <div id="hint" hidden><b>← →</b>화면을 누른 채 좌우로 밀어 방향을 바꾸세요</div>
+  <div id="touch"><div><button id="tsprint">질주</button><button id="tbrake">브레이크</button></div><button id="tjump">점프</button></div>
   <div id="stick"><i></i></div>
 </div>
 

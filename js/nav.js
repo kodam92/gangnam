@@ -38,13 +38,24 @@ export function advise({ P, st, S, marks, road }) {
   }
   const path = st.path, len = S.path, near = path[S.pi], off = Math.hypot(near[0] - P.x, near[1] - P.z), s0 = len[S.pi], ahead = at(path, len, s0 + 10);
   const to = wrap(bearing([P.x, P.z], ahead) - P.yaw);
-  if (off > 18) return { r: -to, t: '길에서 벗어났습니다', s: `화살표 쪽 ${metres(off)}에 노란 길이 있습니다`, warn: true };
-  if (Math.abs(to) > 1.9) return { r: -to, t: '반대 방향입니다', s: '뒤로 돌아 노란 화살표를 따라가세요', warn: true };
+  if (off > 18) return { r: -to, t: '길에서 벗어났습니다', s: `화살표 쪽 ${metres(off)}에 노란 길이 있습니다`, warn: true, big: true };
+  if (Math.abs(to) > 1.9) return { r: -to, t: '반대 방향입니다', s: '뒤로 돌아 노란 화살표를 따라가세요', warn: true, big: true };
   const n = nextTurn(path, len, s0);
   if (n.end) return { r: -to, t: `도착까지 ${metres(n.d)}`, s: go };
   const side = n.a > 0 ? '왼쪽' : '오른쪽', nm = road(n.p[0], n.p[1]);
-  if (n.d < 14) return { r: -n.a, t: `${side}으로 도세요`, s: nm ? `${nm} 방면` : go };
-  return { r: n.d < 60 ? -n.a : 0, t: n.d < 60 ? `${metres(n.d)} 앞 ${side}` : `${metres(n.d)} 직진`, s: `${n.d < 60 ? '' : `그다음 ${side} · `}${nm && n.d < 60 ? `${nm} 방면 · ` : ''}${go}` };
+  if (n.d < 14) return { big: true, r: -n.a, t: `${side}으로 도세요`, s: nm ? `${nm} 방면` : go };
+  return { big: n.d < 40, r: n.d < 60 ? -n.a : 0, t: n.d < 60 ? `${metres(n.d)} 앞 ${side}` : `${metres(n.d)} 직진`, s: `${n.d < 60 ? '' : `그다음 ${side} · `}${nm && n.d < 60 ? `${nm} 방면 · ` : ''}${go}` };
+}
+
+// 길을 따라가려면 어느 쪽으로 얼마나 돌고(t, 왼쪽 +) 얼마나 빨리 가야 하나(f). 길에서 멀면 null
+export function follow(P, path, len, i, clear) {
+  const n = path[i], v = Math.max(0, P.v); if (Math.hypot(n[0] - P.x, n[1] - P.z) > 14) return null;
+  const s = len[i], e = wrap(bearing([P.x, P.z], at(path, len, s + 4 + v * .5)) - P.yaw), far = Math.abs(wrap(bearing(at(path, len, s + 4 + v * .9), at(path, len, s + 9 + v * 1.5)) - P.yaw));
+  // 바로 앞이 막혔으면 가장 덜 꺾어도 되는 빈 쪽으로
+  const reach = Math.min(3 + v * .5, 9); let go = e, room = 0;
+  for (const o of [0, .15, -.15, .3, -.3, .5, -.5, .75, -.75, 1.05, -1.05, 1.4, -1.4]) { const c = clear(P.yaw + e + o, reach) - Math.abs(o) * .4; if (c > room + .3) { room = c; go = e + o; } if (c >= reach - Math.abs(o) * .4) break; }
+  const ahead = clear(P.yaw, reach) / reach;
+  return { t: Math.max(-1, Math.min(1, go * 2.6)), f: Math.max(.28, Math.min(1, 1.2 - Math.max(Math.abs(go), far * .8) * .75, .25 + ahead)) };
 }
 
 // 화면 위쪽 방위 띠. goal은 목표의 yaw
