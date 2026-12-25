@@ -1,4 +1,5 @@
 // 사람: MakeHuman(CC0) 인체로 만든 몸을 뼈 행렬 그림(텍스처)으로 움직인다. 한 번에 수백 명을 그릴 수 있다.
+import { lit } from './mats.js';
 import * as T from '../vendor/three.js';
 export const NB = 21, B = { root: 0, spine: 1, chest: 2, neck: 3, head: 4, clL: 5, arL: 6, foL: 7, haL: 8, clR: 9, arR: 10, foR: 11, haR: 12, thL: 13, shL: 14, ftL: 15, toL: 16, thR: 17, shR: 18, ftR: 19, toR: 20 };
 const PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 7, 2, 9, 10, 11, 0, 13, 14, 15, 0, 17, 18, 19], D = Math.PI / 180;
@@ -93,7 +94,7 @@ if(reg==6.){float a=atan(vO.x,vO.z);diffuseColor.rgb*=.62+.75*n31(vec3(a*34.,vO.
 if(reg==4.)diffuseColor.rgb*=.86+.28*step(.5,fract(vO.y*24.+vO.z*9.))*step(.045,vO.y);}`)
         .replace('#include <roughnessmap_fragment>', `float roughnessFactor=reg<.5?.56:reg==6.?.42:(reg==7.||reg==8.)?.12:reg==9.?.32:reg==4.?.6:.86;`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{float k=(reg==1.||reg==2.||reg==3.||reg==11.)?1.:0.;if(k>0.){vec3 q=vO*vec3(30.,13.,30.);float e=.35;vec3 g=vec3(n31(q+vec3(e,0,0))-n31(q-vec3(e,0,0)),n31(q+vec3(0,e,0))-n31(q-vec3(0,e,0)),n31(q+vec3(0,0,e))-n31(q-vec3(0,0,e)));normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*.30);}}`); }; m.customProgramCacheKey = () => 'human'; return m; }
+{float k=(reg==1.||reg==2.||reg==3.||reg==11.)?1.:0.;if(k>0.){vec3 q=vO*vec3(30.,13.,30.);float e=.35;vec3 g=vec3(n31(q+vec3(e,0,0))-n31(q-vec3(e,0,0)),n31(q+vec3(0,e,0))-n31(q-vec3(0,e,0)),n31(q+vec3(0,0,e))-n31(q-vec3(0,0,e)));normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*.30);}}`); }; m.customProgramCacheKey = () => 'human'; return lit(m, 1.0); }
   depthMat() { const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); m.onBeforeCompile = s => this.patchV(s); m.customProgramCacheKey = () => 'humand'; return m; }
   mesh(kind, n) { const k = this.kinds[kind], g = new T.BufferGeometry(); for (const a in k.g.attributes) g.setAttribute(a, k.g.attributes[a]); g.setIndex(k.g.index); const at = new T.InstancedBufferAttribute(new Float32Array(n * 4), 4); at.setUsage(T.DynamicDrawUsage); g.setAttribute('aAn', at); const m = new T.InstancedMesh(g, this.mats[k.sex], n); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.customDepthMaterial = this.depth; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.an = at; m.count = 0; return m; }
   // 주인공처럼 매 순간 자세를 계산하는 사람. row 0~15

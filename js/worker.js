@@ -66,7 +66,7 @@ function buildings(D, i, j, hi, out) {
           const p0 = at(a0 + pw, -.12), p1 = at(a1 - pw, -.12); g.wall(p0, at(a0 + pw), f, gt, inf(20, .1, 1), NOX, [.2, .2, .2]); g.wall(at(a1 - pw), p1, f, gt, inf(20, .1, 1), NOX, [.2, .2, .2]); g.quad([p0[0], gt, p0[1]], [p1[0], gt, p1[1]], [at(a1 - pw)[0], gt, at(a1 - pw)[1]], [at(a0 + pw)[0], gt, at(a0 + pw)[1]], [0, -1, 0], [0, 0, 1, 1], PLAIN, NOX, [.3, .3, .3]);
           const kind = s ? 10 : t === 2 || t === 4 || com ? (hash(b * 31 + e, S * 1e5) < (t === 4 ? .85 : .55) ? 10 : 11) : 12;
           g.wall(p0, p1, f, gt, [kind + 32 * wl, w, gt - f, sd], [cat < 0 ? (t === 4 ? 10 : 16) : cat, rid], kind === 12 ? col : [.16, .17, .18]);
-          if (kind !== 12) lights.push(at(bw * (b + .5), 1.6)[0] + ox, f + 2, at(bw * (b + .5), 1.6)[1] + oz, 5.5, s ? 1 : .35, .82, .6);
+          if (kind !== 12) lights.push(at(bw * (b + .5), 1.6)[0] + ox, f + 2, at(bw * (b + .5), 1.6)[1] + oz, s ? 6.5 : 4, 1, .86, .66);
           if (s) {
             if (com && t !== 4 || s[4] && s[3] !== 17) { const sw = Math.min(w - .1, t === 4 ? 4.5 : 9), sh_ = t === 4 ? .55 : Math.min(.85, sg - .1), m = at(bw * (b + .5)); if (s[4] && sh_ > .25) signs.push({ k: 0, t: s[4], c: s[3], x: m[0], z: m[1], y: yT - sg / 2 - .02, w: sw, h: sh_, nx, nz, d: .16, s: hash(b + e * 7, S * 1e5) }); }
             // 차양

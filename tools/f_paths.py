@@ -17,6 +17,8 @@ for k in range(576):
         if not p.is_valid:p=p.buffer(0)
         polys.append(p)
     for p in D['p']:
+        if p[0]==21:
+            y=p[3]/100;f=np.array([np.sin(y),np.cos(y)]);n=np.array([f[1],-f[0]]);c=np.array([p[1]/100+ox,p[2]/100+oz]);posts.append(Polygon([c+f*2.5+n,c+f*2.5-n,c-f*2.5-n,c-f*2.5+n]).buffer(.45))
         if p[0] in SOLID:posts.append(Point(p[1]/100+ox,p[2]/100+oz).buffer(SOLID[p[0]]+.45,4))
 ex=[]
 for s in w['stations']:
@@ -25,14 +27,21 @@ for s in w['stations']:
 print(len(polys),shapely.area(np.array(polys)).mean())
 hard=[p.buffer(.7) for p in polys]+ex;ht=shapely.STRtree(hard);st=shapely.STRtree(posts);roads=shapely.STRtree([p['g'] for p in C['pieces']]);rg=[p['g'] for p in C['pieces']]
 free=lambda x,z:not len(ht.query(Point(x,z),predicate='within')) and not len(st.query(Point(x,z),predicate='within'))
-import sys
+wat=shapely.STRtree(shapely.difference(np.array(pickle.load(open('raw/A.pkl','rb'))['water']),shapely.union_all([LineString(d['p']).buffer(d['w']/2-.4,cap_style='square') for d in w['decks']])))
+def onroad(x,z):
+    k=int(roads.nearest(Point(x,z)));return rg[k].distance(Point(x,z))<C['pieces'][k]['w']/2+.35
 for s in w['stages']:
     src=s.get('raw') or s['path'];p=[tuple(a) for a in src];L=LineString(p);pts=[];last=0;bad=0;fix=0
     for d in np.arange(0,L.length,2.5):
         a=np.array(L.interpolate(d).coords[0]);c=np.array(L.interpolate(min(L.length,d+2)).coords[0]);c0=np.array(L.interpolate(max(0,d-2)).coords[0]);v=(c-c0)/(np.hypot(*(c-c0)) or 1);n=np.array([-v[1],v[0]]);best=None
+        r0=onroad(*a);bc=1e9
         for o in sorted(np.arange(-8,8.01,.4),key=lambda o:abs(o-last*.8)+.35*abs(o)):
-            q=a+n*o
-            if free(*q):best=q;last=o;break
+            q=a+n*o;c_=abs(o-last*.8)+.35*abs(o)
+            if c_>=bc:break
+            if free(*q):
+                c_+=0 if r0 else 5*onroad(*q)
+                if c_<bc:bc=c_;best=q;bo=o
+        if best is not None:last=bo
         if best is None:bad+=1;continue
         fix+=abs(last)>.3;pts.append(best)
     P=np.array(pts)
@@ -78,6 +87,38 @@ for s in w['stages']:
     for c in s.get('rawcp') or s['cp']:
         k=int(np.argmin(np.hypot(*(T-c).T)));cp.append(s['path'][k])
     s.setdefault('rawcp',s['cp']);s['cp']=cp;s['len']=round(float(np.hypot(*np.diff(P,axis=0).T).sum()));print(s['t'],s['len'],'pts',len(P),'moved',int(fix),'dropped',bad,'still blocked',hit)
+# 끝점을 목적지 바로 앞까지 잇는다: 1.5 m 격자에서 갈 수 있는 곳 가운데 목적지에 가장 가까운 자리
+def extend(s,goal,g=1.5,near=0,m=90):
+    e=np.array(s['path'][-1]);goal=np.array(goal,float);lo=np.minimum(e,goal)-m;N_=((np.maximum(e,goal)+m-lo)/g).astype(int);fc={};S_=tuple(((e-lo)/g).round().astype(int));ds={S_:0};pv={};h=[(0,S_)];best=(1e9,S_)
+    def cost(u):
+        if u not in fc:q=lo+np.array(u)*g;fc[u]=0 if not free(*q) or len(wat.query(Point(q),predicate='intersects')) else(3 if onroad(*q) else 1)
+        return fc[u]
+    while h:
+        d,u=heapq.heappop(h)
+        if d>ds[u]:continue
+        r=float(np.hypot(*(lo+np.array(u)*g-goal)))
+        if r<best[0]:best=(r,u)
+        if r<=near+g:break
+        for dx,dy in((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
+            v=(u[0]+dx,u[1]+dy)
+            if not(0<=v[0]<N_[0] and 0<=v[1]<N_[1]):continue
+            c=cost(v)
+            if not c or (dx and dy and not(cost((u[0]+dx,u[1])) and cost((u[0],u[1]+dy)))):continue
+            k=d+c*np.hypot(dx,dy)
+            if k<ds.get(v,1e9):ds[v]=k;pv[v]=u;heapq.heappush(h,(k,v))
+    r=[];u=best[1]
+    while u!=S_:r.append(lo+np.array(u)*g);u=pv[u]
+    r=np.array(r[::-1][::2]+([r[0]] if len(r)%2==0 else []));acc=0;prev=e
+    for i,q in enumerate(r):
+        acc+=np.hypot(*(q-prev));prev=q
+        if acc>105 and len(r)-i>25:s['cp'].append([round(float(v),1) for v in q]);acc=0
+    s['path']+=[[round(float(a),1),round(float(b),1)] for a,b in r];P=np.array(s['path']);s['len']=round(float(np.hypot(*np.diff(P,axis=0).T).sum()));print('extend',s['t'],'left',round(best[0]),'len',s['len'],'end',s['path'][-1])
+a=w['stages'][0];a['path']=a['path'][:a['path'].index(a['cp'][-1])+1] # 도서관 반대쪽으로 갔다 오는 끝부분은 뺀다
+extend(w['stages'][0],(2269,-2116));extend(w['stages'][5],(150,2380),m=420)
 json.dump(w,open(OUT+'world_full.json','w'),ensure_ascii=False,separators=(',',':'))
-for s in w['stages']:s.pop('raw');s.pop('rawcp')
+for s in w['stages']:
+    s.pop('raw');s.pop('rawcp');e=s['path'][-1];d=float(np.hypot(s['cp'][-1][0]-e[0],s['cp'][-1][1]-e[1])) # 마지막 확인 지점은 길의 끝
+    if d>30:s['cp'].append(e)
+    else:s['cp'][-1]=e
+    print(s['t'],'cp',len(s['cp']))
 json.dump(w,open(OUT+'world.json','w'),ensure_ascii=False,separators=(',',':'))
